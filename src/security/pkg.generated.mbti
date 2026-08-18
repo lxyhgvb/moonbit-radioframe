@@ -1,0 +1,55 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "lxyhgvb/moonbit-radioframe/src/security"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn calculate_mic32(Bytes, Bytes, Bytes) -> UInt
+
+pub fn encrypt_payload_ctr(Bytes, UInt, Bytes) -> Bytes
+
+// Errors
+
+// Types and methods
+pub(all) enum CcmSecurityLevel {
+  None
+  Mic32
+  Mic64
+  Mic128
+  Enc
+  EncMic32
+  EncMic64
+  EncMic128
+} derive(Eq, @debug.Debug)
+
+pub(all) struct KeyEntry {
+  key_index : Int
+  key_bytes : Bytes
+} derive(Eq, @debug.Debug)
+
+pub(all) struct ReplayWindowEntry {
+  src_addr : UInt
+  mut last_frame_counter : UInt
+} derive(Eq, @debug.Debug)
+
+pub(all) struct SecurityControlField {
+  security_level : CcmSecurityLevel
+  key_id_mode : Int
+} derive(Eq, @debug.Debug)
+pub fn SecurityControlField::from_byte(Byte) -> Self
+pub fn SecurityControlField::to_byte(Self) -> Byte
+
+pub(all) struct SecurityManager {
+  keys : Array[KeyEntry]
+  replay_table : Array[ReplayWindowEntry]
+} derive(Eq, @debug.Debug)
+pub fn SecurityManager::add_key(Self, Int, Bytes) -> Unit
+pub fn SecurityManager::get_key(Self, Int) -> Bytes?
+pub fn SecurityManager::new() -> Self
+pub fn SecurityManager::validate_frame_counter(Self, UInt, UInt) -> Bool
+
+// Type aliases
+
+// Traits

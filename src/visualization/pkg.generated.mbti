@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "lxyhgvb/moonbit-radioframe/src/visualization"
+
+import {
+  "lxyhgvb/moonbit-radioframe/src/channel",
+  "lxyhgvb/moonbit-radioframe/src/topology",
+}
+
+// Values
+pub fn export_events_to_pcapng(Array[@channel.TransmissionEvent]) -> Bytes
+
+pub fn generate_pcapng_enhanced_packet_block(Bytes, UInt64) -> Bytes
+
+pub fn generate_pcapng_interface_description_block() -> Bytes
+
+pub fn generate_pcapng_section_header_block() -> Bytes
+
+pub fn render_ascii_topology_grid(@topology.NetworkGraph, width? : Int, height? : Int) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

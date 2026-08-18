@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "lxyhgvb/moonbit-radioframe/src/phy"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn byte_to_symbols(Byte) -> (Int, Int)
+
+pub fn dsss_demodulate_chips(Array[UInt]) -> Bytes
+
+pub fn dsss_spread_bytes(Bytes) -> Array[UInt]
+
+pub fn get_channel_frequency_mhz(Int) -> Result[Double, String]
+
+pub fn get_ieee802154_chip_sequence(Int) -> UInt
+
+pub fn popcnt_u32(UInt) -> Int
+
+// Errors
+
+// Types and methods
+pub(all) struct LinkBudgetParams {
+  tx_power_dbm : Double
+  tx_antenna_gain_dbi : Double
+  rx_antenna_gain_dbi : Double
+  rx_noise_figure_db : Double
+  cable_loss_db : Double
+} derive(Eq, @debug.Debug)
+pub fn LinkBudgetParams::calculate_eirp_dbm(Self) -> Double
+pub fn LinkBudgetParams::calculate_link_margin_db(Self, Double, Double) -> Double
+pub fn LinkBudgetParams::calculate_thermal_noise_floor_dbm(Self, Double) -> Double
+pub fn LinkBudgetParams::standard_iot() -> Self
+
+pub(all) struct PhyHeader {
+  preamble_bytes : Bytes
+  sfd : Byte
+  frame_length : Int
+} derive(Eq, @debug.Debug)
+pub fn PhyHeader::decode(Bytes) -> Result[Self, String]
+pub fn PhyHeader::encode(Self) -> Bytes
+pub fn PhyHeader::new(Int) -> Self
+
+// Type aliases
+
+// Traits

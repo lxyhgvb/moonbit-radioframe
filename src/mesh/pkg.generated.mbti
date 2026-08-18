@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "lxyhgvb/moonbit-radioframe/src/mesh"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn calculate_mrhof_rank(Int, Int) -> Int
+
+// Errors
+
+// Types and methods
+pub(all) struct DodagNode {
+  node_id : UInt
+  mut rank : Int
+  mut parent_id : UInt?
+} derive(Eq, @debug.Debug)
+pub fn DodagNode::non_root(UInt) -> Self
+pub fn DodagNode::root(UInt) -> Self
+pub fn DodagNode::update_parent(Self, UInt, Int, Int) -> Bool
+
+pub(all) struct EtxLinkEstimator {
+  mut successful_acks : Int
+  mut total_attempts : Int
+} derive(Eq, @debug.Debug)
+pub fn EtxLinkEstimator::calculate_etx_x128(Self) -> Int
+pub fn EtxLinkEstimator::new() -> Self
+pub fn EtxLinkEstimator::record_attempt(Self, Bool) -> Unit
+
+pub(all) struct RplDaoMessage {
+  rpl_instance_id : Int
+  k_flag : Bool
+  d_flag : Bool
+  dao_sequence : Int
+  target_address : Bytes
+} derive(Eq, @debug.Debug)
+pub fn RplDaoMessage::encode(Self) -> Bytes
+pub fn RplDaoMessage::new(Int, Int, Bytes) -> Self
+
+pub(all) struct RplDioMessage {
+  rpl_instance_id : Int
+  version : Int
+  rank : Int
+  grounded : Bool
+  mode_of_operation : Int
+  preference : Int
+  dodag_id : Bytes
+} derive(Eq, @debug.Debug)
+pub fn RplDioMessage::decode(Bytes) -> Result[Self, String]
+pub fn RplDioMessage::encode(Self) -> Bytes
+pub fn RplDioMessage::new(rpl_instance_id? : Int, version? : Int, rank? : Int, grounded? : Bool, mode_of_operation? : Int, preference? : Int, dodag_id? : Bytes) -> Self
+
+// Type aliases
+
+// Traits
