@@ -6,13 +6,29 @@ import {
 }
 
 // Values
+pub fn aes128_encrypt_block(Aes128KeySchedule, Bytes) -> Bytes
+
+pub fn aes_ccm_star_decrypt(Bytes, Bytes, Bytes, Bytes, Bytes, CcmSecurityLevel) -> Result[Bytes, String]
+
+pub fn aes_ccm_star_encrypt(Bytes, Bytes, Bytes, Bytes, CcmSecurityLevel) -> (Bytes, Bytes)
+
 pub fn calculate_mic32(Bytes, Bytes, Bytes) -> UInt
 
 pub fn encrypt_payload_ctr(Bytes, UInt, Bytes) -> Bytes
 
+pub fn expand_aes128_key(Bytes) -> Aes128KeySchedule
+
+pub fn get_mic_len_bytes(CcmSecurityLevel) -> Int
+
+pub fn is_encryption_enabled(CcmSecurityLevel) -> Bool
+
 // Errors
 
 // Types and methods
+pub(all) struct Aes128KeySchedule {
+  round_keys : Array[Bytes]
+} derive(Eq, @debug.Debug)
+
 pub(all) enum CcmSecurityLevel {
   None
   Mic32
