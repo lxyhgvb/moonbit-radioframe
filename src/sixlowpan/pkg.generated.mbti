@@ -1,0 +1,227 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "lxyhgvb/moonbit-radioframe/src/sixlowpan"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn classify_dispatch(Bytes) -> Result[SixlowpanDispatch, String]
+
+pub fn classify_ipv6_address(Ipv6Address) -> Ipv6AddressClass
+
+pub fn compress_ipv6_packet(Ipv6Packet, CompressionConfig) -> Result[Bytes, String]
+
+pub fn decode_ipv6_packet(Bytes) -> Result[Ipv6Packet, String]
+
+pub fn decode_sixlowpan(Bytes) -> Result[Ipv6Packet, String]
+
+pub fn decode_udp_datagram(Bytes, Ipv6Address, Ipv6Address) -> Result[UdpDatagram, String]
+
+pub fn decompress_iphc_packet(Bytes) -> Result[Ipv6Packet, String]
+
+pub fn encode_sixlowpan_datagram(Ipv6Packet, SixlowpanTxConfig) -> Result[SixlowpanDatagram, String]
+
+pub fn fragment_payload(Bytes, Int, UInt, source_key? : UInt) -> Result[Array[Fragment], String]
+
+pub fn ipv6_address_equal_prefix(Ipv6Address, Ipv6Address, Int) -> Result[Bool, String]
+
+pub fn ipv6_address_is_routable(Ipv6Address) -> Bool
+
+pub fn ipv6_address_is_unicast(Ipv6Address) -> Bool
+
+pub fn measure_sixlowpan_datagram(Ipv6Packet, SixlowpanTxConfig) -> Result[SixlowpanMetrics, String]
+
+pub fn parse_fragment(Bytes, source_key? : UInt) -> Result[Fragment, String]
+
+pub fn sixlowpan_compression_ratio(Int, Int) -> Result[UInt, String]
+
+pub fn sixlowpan_fragment_count(Int, Int) -> Result[Int, String]
+
+pub fn sixlowpan_validate_frame_budget(Int, Int, Int) -> Result[Bool, String]
+
+pub fn sixlowpan_wire_length(Int, Int) -> Result[Int, String]
+
+pub fn validate_udp_checksum(Bytes, Ipv6Address, Ipv6Address) -> Bool
+
+// Errors
+
+// Types and methods
+pub(all) struct CompressionConfig {
+  compress_traffic : Bool
+  compress_hop_limit : Bool
+  compress_addresses : Bool
+  compress_udp : Bool
+} derive(Eq, @debug.Debug)
+pub fn CompressionConfig::default() -> Self
+
+pub(all) struct Fragment {
+  tag : UInt
+  datagram_size : Int
+  offset : Int
+  source_key : UInt
+  payload : Bytes
+  is_first : Bool
+  is_last : Bool
+} derive(Eq, @debug.Debug)
+pub fn Fragment::encode(Self) -> Bytes
+
+pub(all) struct Ipv6Address {
+  bytes : Bytes
+} derive(Eq, @debug.Debug)
+pub fn Ipv6Address::classify(Self) -> Ipv6AddressClass
+pub fn Ipv6Address::from_bytes(Bytes) -> Result[Self, String]
+pub fn Ipv6Address::interface_identifier(Self) -> Bytes
+pub fn Ipv6Address::is_global_unicast(Self) -> Bool
+pub fn Ipv6Address::is_link_local(Self) -> Bool
+pub fn Ipv6Address::is_loopback(Self) -> Bool
+pub fn Ipv6Address::is_multicast(Self) -> Bool
+pub fn Ipv6Address::is_unique_local(Self) -> Bool
+pub fn Ipv6Address::is_unspecified(Self) -> Bool
+pub fn Ipv6Address::link_local_from_eui64(Bytes) -> Result[Self, String]
+pub fn Ipv6Address::to_bytes(Self) -> Bytes
+pub fn Ipv6Address::with_interface_identifier(Self, Bytes) -> Result[Self, String]
+
+pub(all) enum Ipv6AddressClass {
+  Unspecified
+  Loopback
+  LinkLocal
+  UniqueLocal
+  Multicast
+  GlobalUnicast
+  Other
+} derive(Eq, @debug.Debug)
+
+pub(all) struct Ipv6Packet {
+  traffic_class : Int
+  flow_label : UInt
+  next_header : Int
+  hop_limit : Int
+  src : Ipv6Address
+  dst : Ipv6Address
+  payload : Bytes
+} derive(Eq, @debug.Debug)
+pub fn Ipv6Packet::encode(Self) -> Result[Bytes, String]
+
+pub(all) struct Ipv6Prefix {
+  // private fields
+} derive(Eq, @debug.Debug)
+pub fn Ipv6Prefix::contains(Self, Ipv6Address) -> Bool
+pub fn Ipv6Prefix::is_default_route(Self) -> Bool
+pub fn Ipv6Prefix::is_host_prefix(Self) -> Bool
+pub fn Ipv6Prefix::network_address(Self) -> Ipv6Address
+pub fn Ipv6Prefix::new(Ipv6Address, Int) -> Result[Self, String]
+pub fn Ipv6Prefix::prefix_length(Self) -> Int
+pub fn Ipv6Prefix::with_address(Self, Ipv6Address) -> Ipv6Address
+
+pub struct Reassembler {
+  // private fields
+} derive(@debug.Debug)
+pub fn Reassembler::active_count(Self) -> Int
+pub fn Reassembler::clear(Self) -> Unit
+pub fn Reassembler::expire(Self, UInt64) -> Int
+pub fn Reassembler::new(max_datagrams? : Int, timeout_ms? : UInt64) -> Self
+pub fn Reassembler::push(Self, Fragment, UInt64) -> Result[ReassemblyEvent, String]
+
+type ReassemblyBuffer derive(@debug.Debug)
+
+pub(all) enum ReassemblyEvent {
+  Accepted(Int)
+  Complete(Bytes)
+  Duplicate
+} derive(Eq, @debug.Debug)
+
+pub struct SixlowpanDatagram {
+  original : Ipv6Packet
+  compressed : Bytes
+  frames : Array[Bytes]
+  fragments : Array[Fragment]
+} derive(@debug.Debug)
+pub fn SixlowpanDatagram::compressed_length(Self) -> Int
+pub fn SixlowpanDatagram::compressed_payload(Self) -> Bytes
+pub fn SixlowpanDatagram::compression_saved_bytes(Self) -> Int
+pub fn SixlowpanDatagram::first_fragment(Self) -> Result[Fragment, String]
+pub fn SixlowpanDatagram::first_frame(Self) -> Result[Bytes, String]
+pub fn SixlowpanDatagram::fragment(Self, Int) -> Result[Fragment, String]
+pub fn SixlowpanDatagram::fragment_count(Self) -> Int
+pub fn SixlowpanDatagram::fragment_header_bytes(Self) -> Int
+pub fn SixlowpanDatagram::frame(Self, Int) -> Result[Bytes, String]
+pub fn SixlowpanDatagram::frame_count(Self) -> Int
+pub fn SixlowpanDatagram::has_fragment(Self, UInt, Int) -> Bool
+pub fn SixlowpanDatagram::has_frame(Self, Bytes) -> Bool
+pub fn SixlowpanDatagram::is_fragmented(Self) -> Bool
+pub fn SixlowpanDatagram::last_fragment(Self) -> Result[Fragment, String]
+pub fn SixlowpanDatagram::last_frame(Self) -> Result[Bytes, String]
+pub fn SixlowpanDatagram::original_length(Self) -> Int
+pub fn SixlowpanDatagram::original_packet(Self) -> Ipv6Packet
+pub fn SixlowpanDatagram::payload_utilization_ppm(Self) -> UInt
+pub fn SixlowpanDatagram::wire_length(Self) -> Int
+
+pub(all) enum SixlowpanDispatch {
+  Ipv6
+  Iphc
+  Frag1
+  Fragn
+  Unsupported(Int)
+} derive(Eq, @debug.Debug)
+
+pub(all) struct SixlowpanMetrics {
+  ipv6_length : Int
+  compressed_length : Int
+  frame_count : Int
+  wire_length : Int
+  fragment_header_bytes : Int
+  compression_saved_bytes : Int
+  compression_ratio_ppm : UInt
+  payload_utilization_ppm : UInt
+} derive(Eq, @debug.Debug)
+pub fn SixlowpanMetrics::compression_ratio_percent(Self) -> Double
+pub fn SixlowpanMetrics::fits_single_frame(Self) -> Bool
+pub fn SixlowpanMetrics::fragmentation_efficiency(Self) -> UInt
+pub fn SixlowpanMetrics::has_fragment_overhead(Self) -> Bool
+pub fn SixlowpanMetrics::is_compressed(Self) -> Bool
+pub fn SixlowpanMetrics::is_expanded(Self) -> Bool
+pub fn SixlowpanMetrics::payload_utilization_percent(Self) -> Double
+pub fn SixlowpanMetrics::summary(Self) -> String
+pub fn SixlowpanMetrics::wire_overhead_bytes(Self) -> Int
+
+pub(all) enum SixlowpanReceiveEvent {
+  Accepted(Int)
+  Packet(Ipv6Packet)
+  Duplicate
+} derive(Eq, @debug.Debug)
+
+pub struct SixlowpanReceiver {
+  // private fields
+} derive(@debug.Debug)
+pub fn SixlowpanReceiver::active_datagrams(Self) -> Int
+pub fn SixlowpanReceiver::expire(Self, UInt64) -> Int
+pub fn SixlowpanReceiver::new(max_datagrams? : Int, timeout_ms? : UInt64) -> Self
+pub fn SixlowpanReceiver::push(Self, Bytes, UInt64, source_key? : UInt) -> Result[SixlowpanReceiveEvent, String]
+pub fn SixlowpanReceiver::reset(Self) -> Unit
+
+pub(all) struct SixlowpanTxConfig {
+  compression : CompressionConfig
+  mtu : Int
+  tag : UInt
+  source_key : UInt
+} derive(@debug.Debug)
+pub fn SixlowpanTxConfig::default() -> Self
+pub fn SixlowpanTxConfig::requires_fragmentation(Self, Int) -> Bool
+pub fn SixlowpanTxConfig::with_compression(Self, CompressionConfig) -> Self
+pub fn SixlowpanTxConfig::with_mtu(Self, Int) -> Result[Self, String]
+pub fn SixlowpanTxConfig::with_source_key(Self, UInt) -> Result[Self, String]
+pub fn SixlowpanTxConfig::with_tag(Self, UInt) -> Result[Self, String]
+
+pub(all) struct UdpDatagram {
+  source_port : Int
+  destination_port : Int
+  checksum : UInt
+  payload : Bytes
+} derive(Eq, @debug.Debug)
+pub fn UdpDatagram::encode_with_checksum(Self) -> Bytes
+pub fn UdpDatagram::encode_with_ipv6_checksum(Self, Ipv6Address, Ipv6Address) -> Result[Bytes, String]
+
+// Type aliases
+
+// Traits

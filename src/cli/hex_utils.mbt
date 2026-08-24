@@ -60,7 +60,7 @@ fn val_to_hex_char(v : Int) -> Char {
 
 ///|
 pub fn bytes_to_hex(bytes : Bytes) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   for i = 0; i < bytes.length(); i = i + 1 {
     let b = bytes[i].to_int()
     let hi = (b >> 4) & 0xF

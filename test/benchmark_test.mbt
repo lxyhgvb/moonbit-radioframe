@@ -32,3 +32,94 @@ test "benchmark: 1000 frame CRC16 FCS calculations" {
   }
   assert_true(sum > 0U)
 }
+
+///|
+fn benchmark_ipv6_packet() -> @sixlowpan.Ipv6Packet {
+  let source = @sixlowpan.Ipv6Address::from_bytes(
+    Bytes::from_array(Array::make(16, (1).to_byte())),
+  ).unwrap()
+  let destination = @sixlowpan.Ipv6Address::from_bytes(
+    Bytes::from_array(Array::make(16, (2).to_byte())),
+  ).unwrap()
+  let datagram : @sixlowpan.UdpDatagram = {
+    source_port: 0xF0B1,
+    destination_port: 0xF0B2,
+    checksum: 0U,
+    payload: Bytes::from_array(Array::make(64, (0xAB).to_byte())),
+  }
+  {
+    traffic_class: 0,
+    flow_label: 0U,
+    next_header: 17,
+    hop_limit: 64,
+    src: source,
+    dst: destination,
+    payload: datagram.encode_with_ipv6_checksum(source, destination).unwrap(),
+  }
+}
+
+///|
+test "benchmark smoke: IPHC packet round trip" {
+  let packet = benchmark_ipv6_packet()
+  let compressed = @sixlowpan.compress_ipv6_packet(
+    packet,
+    @sixlowpan.CompressionConfig::default(),
+  ).unwrap()
+  let decoded = @sixlowpan.decompress_iphc_packet(compressed).unwrap()
+  assert_eq(decoded.payload, packet.payload)
+}
+
+///|
+test "benchmark smoke: fragment and reassemble packet" {
+  let packet = benchmark_ipv6_packet()
+  let compressed = @sixlowpan.compress_ipv6_packet(
+    packet,
+    @sixlowpan.CompressionConfig::default(),
+  ).unwrap()
+  let fragments = @sixlowpan.fragment_payload(compressed, 40, 0x6161U).unwrap()
+  let reassembler = @sixlowpan.Reassembler::new()
+  let mut result : Bytes? = None
+  for i = fragments.length() - 1; i >= 0; i = i - 1 {
+    match reassembler.push(fragments[i], 500UL) {
+      Ok(@sixlowpan.Complete(bytes)) => result = Some(bytes)
+      Ok(_) => ()
+      Err(error) => fail(error)
+    }
+  }
+  assert_eq(result.unwrap(), compressed)
+}
+
+///|
+test (b : @bench.T) {
+  let packet = benchmark_ipv6_packet()
+  let compressed = @sixlowpan.compress_ipv6_packet(
+    packet,
+    @sixlowpan.CompressionConfig::default(),
+  ).unwrap()
+  b.bench(name="ipv6_udp_encode_decode", fn() {
+    let encoded = packet.payload
+    let decoded = @sixlowpan.decode_udp_datagram(
+      encoded,
+      packet.src,
+      packet.dst,
+    )
+    b.keep(decoded.unwrap().payload.length())
+  })
+  b.bench(name="iphc_compress_decompress", fn() {
+    let value = @sixlowpan.decompress_iphc_packet(compressed).unwrap()
+    b.keep(value.payload.length())
+  })
+  b.bench(name="fragment_reverse_reassembly", fn() {
+    let fragments = @sixlowpan.fragment_payload(compressed, 40, 0x6161U).unwrap()
+    let reassembler = @sixlowpan.Reassembler::new()
+    let mut result : Bytes? = None
+    for i = fragments.length() - 1; i >= 0; i = i - 1 {
+      match reassembler.push(fragments[i], 500UL) {
+        Ok(@sixlowpan.Complete(bytes)) => result = Some(bytes)
+        Ok(_) => ()
+        Err(_) => ()
+      }
+    }
+    b.keep(result.unwrap().length())
+  })
+}

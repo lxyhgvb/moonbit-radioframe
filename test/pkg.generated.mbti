@@ -4,6 +4,8 @@ package "lxyhgvb/moonbit-radioframe/test"
 // Values
 pub fn run_full_integration_pipeline() -> Bool
 
+pub fn run_sixlowpan_fragment_pipeline() -> Bool
+
 // Errors
 
 // Types and methods

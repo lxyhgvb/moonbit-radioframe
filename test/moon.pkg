@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/bench",
   "lxyhgvb/moonbit-radioframe/src/bitstream",
   "lxyhgvb/moonbit-radioframe/src/integrity",
   "lxyhgvb/moonbit-radioframe/src/frame",
@@ -8,4 +9,5 @@ import {
   "lxyhgvb/moonbit-radioframe/src/topology",
   "lxyhgvb/moonbit-radioframe/src/energy",
   "lxyhgvb/moonbit-radioframe/src/cli",
+  "lxyhgvb/moonbit-radioframe/src/sixlowpan",
 }

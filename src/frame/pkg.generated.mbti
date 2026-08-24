@@ -1,0 +1,165 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "lxyhgvb/moonbit-radioframe/src/frame"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn decode_mac_frame(Bytes) -> Result[MacFrame, String]
+
+pub fn encode_mac_frame(MacFrame) -> Result[Bytes, String]
+
+pub fn validate_mac_frame_structure(MacFrame) -> Result[Unit, FrameValidationError]
+
+// Errors
+
+// Types and methods
+pub(all) enum AddressMode {
+  None
+  Short16
+  Extended64
+} derive(Eq, @debug.Debug)
+
+pub(all) struct AuxSecurityHeader {
+  security_level : Int
+  key_id_mode : Int
+  frame_counter : UInt
+  key_source : Bytes
+  key_index : Int
+} derive(Eq, @debug.Debug)
+pub fn AuxSecurityHeader::encode(Self) -> Bytes
+pub fn AuxSecurityHeader::new(security_level? : Int, key_id_mode? : Int, frame_counter? : UInt, key_source? : Bytes, key_index? : Int) -> Self
+
+pub(all) struct BleAdvHeader {
+  pdu_type : BleAdvPduType
+  tx_add : Bool
+  rx_add : Bool
+  channel_map : Int
+  length : Int
+} derive(Eq, @debug.Debug)
+pub fn BleAdvHeader::decode(Bytes) -> Result[Self, String]
+pub fn BleAdvHeader::encode(Self) -> Bytes
+pub fn BleAdvHeader::new(BleAdvPduType, Int, tx_add? : Bool, rx_add? : Bool, channel_map? : Int) -> Self
+
+pub(all) enum BleAdvPduType {
+  AdvInd
+  AdvDirectInd
+  AdvNonConnInd
+  ScanReq
+  ScanRsp
+  ConnectInd
+  AdvScanInd
+} derive(Eq, @debug.Debug)
+pub fn BleAdvPduType::from_int(Int) -> Self
+pub fn BleAdvPduType::to_int(Self) -> Int
+
+pub(all) struct FrameControlField {
+  frame_type : FrameType
+  security_enabled : Bool
+  frame_pending : Bool
+  ack_request : Bool
+  pan_id_compression : Bool
+  sequence_number_suppress : Bool
+  dest_addr_mode : AddressMode
+  frame_version : Int
+  src_addr_mode : AddressMode
+} derive(Eq, @debug.Debug)
+pub fn FrameControlField::from_u16(UInt) -> Self
+pub fn FrameControlField::new(frame_type? : FrameType, security_enabled? : Bool, frame_pending? : Bool, ack_request? : Bool, pan_id_compression? : Bool, sequence_number_suppress? : Bool, dest_addr_mode? : AddressMode, frame_version? : Int, src_addr_mode? : AddressMode) -> Self
+pub fn FrameControlField::to_u16(Self) -> UInt
+
+pub(all) enum FrameType {
+  Beacon
+  Data
+  Ack
+  MacCmd
+  Reserved(Int)
+} derive(Eq, @debug.Debug)
+
+pub(all) enum FrameValidationError {
+  PayloadExceedsMtu(Int)
+  InvalidAddressingMode
+  ReservedFrameType
+  InvalidSecurityLevel
+} derive(Eq, @debug.Debug)
+
+pub(all) struct LoRaDataFrame {
+  mhdr : LoRaMacHeader
+  dev_addr : UInt
+  fctrl : Int
+  fcnt : Int
+  fport : Int
+  payload : Bytes
+  mic : UInt
+} derive(Eq, @debug.Debug)
+pub fn LoRaDataFrame::encode(Self) -> Bytes
+
+pub(all) struct LoRaMacHeader {
+  msg_type : LoRaMacMsgType
+  major_version : Int
+} derive(Eq, @debug.Debug)
+pub fn LoRaMacHeader::from_byte(Byte) -> Self
+pub fn LoRaMacHeader::new(LoRaMacMsgType, major_version? : Int) -> Self
+pub fn LoRaMacHeader::to_byte(Self) -> Byte
+
+pub(all) enum LoRaMacMsgType {
+  JoinRequest
+  JoinAccept
+  UnconfirmedDataUp
+  UnconfirmedDataDown
+  ConfirmedDataUp
+  ConfirmedDataDown
+  Proprietary
+} derive(Eq, @debug.Debug)
+pub fn LoRaMacMsgType::from_int(Int) -> Self
+pub fn LoRaMacMsgType::to_int(Self) -> Int
+
+pub(all) enum MacAddress {
+  NoneAddress
+  ShortAddress(UInt)
+  ExtendedAddress(UInt64)
+  BroadcastAddress
+} derive(Eq, @debug.Debug)
+pub fn MacAddress::to_address_mode(Self) -> AddressMode
+
+pub(all) struct MacFrame {
+  header : MacFrameHeader
+  payload : Bytes
+  fcs : UInt
+} derive(Eq, @debug.Debug)
+pub fn MacFrame::new(MacFrameHeader, Bytes, fcs? : UInt) -> Self
+
+pub(all) struct MacFrameHeader {
+  fcf : FrameControlField
+  seq_num : Int
+  dest_pan_id : UInt?
+  dest_addr : MacAddress
+  src_pan_id : UInt?
+  src_addr : MacAddress
+  aux_sec : AuxSecurityHeader?
+} derive(Eq, @debug.Debug)
+
+pub(all) enum ZigbeeNwkFrameType {
+  DataFrame
+  CommandFrame
+  InterPanFrame
+} derive(Eq, @debug.Debug)
+
+pub(all) struct ZigbeeNwkHeader {
+  frame_type : ZigbeeNwkFrameType
+  protocol_version : Int
+  discover_route : Int
+  security_enabled : Bool
+  source_route_present : Bool
+  dest_address : UInt
+  src_address : UInt
+  radius : Int
+  seq_num : Int
+} derive(Eq, @debug.Debug)
+pub fn ZigbeeNwkHeader::encode(Self) -> Bytes
+pub fn ZigbeeNwkHeader::new(UInt, UInt, Int, radius? : Int) -> Self
+
+// Type aliases
+
+// Traits

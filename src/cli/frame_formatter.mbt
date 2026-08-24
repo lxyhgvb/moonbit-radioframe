@@ -1,6 +1,6 @@
 ///|
 pub fn format_mac_frame_summary(frame : @frame.MacFrame) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   buf.write_string("=== IEEE 802.15.4 MAC Frame Summary ===\n")
 
   let ftype_str = match frame.header.fcf.frame_type {

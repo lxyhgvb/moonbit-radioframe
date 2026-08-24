@@ -1,35 +1,66 @@
-name: Check and Lint
+name: Check, Build, and Lint
+
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   check:
+    name: Check (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup MoonBit (Unix)
         if: ${{ matrix.os != 'windows-latest' }}
+        shell: bash
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
       - name: Setup MoonBit (Windows)
         if: ${{ matrix.os == 'windows-latest' }}
+        shell: pwsh
         run: |
-          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser; irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
           "C:\Users\runneradmin\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
 
-      - name: Moon Info & Format Check
-        run: |
-          moon version --all
-          moon fmt --check
-          moon check --deny-warn
-          moon info
-          moon run cmd/main
+      - name: Sync dependencies
+        run: moon update
+
+      - name: Check toolchain
+        run: moon version --all
+
+      - name: Format source
+        run: moon fmt
+
+      - name: Reject formatting drift
+        run: git diff --exit-code
+
+      - name: Type check all targets
+        run: moon check --deny-warn --target all
+
+      - name: Build all targets
+        run: moon build --target all
+
+      - name: Regenerate package interfaces
+        run: moon info
+
+      - name: Reject interface drift
+        run: git diff --exit-code
+
+      - name: Run CLI example
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        run: moon run cmd/main

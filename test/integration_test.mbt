@@ -127,3 +127,8 @@ test "integration: network graph topology, energy tracking and CLI simulation ru
   let report = @cli.run_cli_simulation(cli_config)
   assert_true(report.contains("Wireless Link Simulation Report"))
 }
+
+///|
+test "integration: 6LoWPAN compression, fragmentation, reassembly, and decode" {
+  assert_true(run_sixlowpan_fragment_pipeline())
+}

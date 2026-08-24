@@ -1,6 +1,6 @@
 name = "lxyhgvb/moonbit-radioframe"
 
-version = "0.1.0"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -15,8 +15,11 @@ keywords = [
   "simulation",
   "bitstream",
   "mac",
+  "sixlowpan",
+  "ipv6",
+  "routing",
 ]
 
 preferred_target = "wasm"
 
-description = "MoonBit Wireless Frame & Link Simulation Toolkit for IEEE 802.15.4 and low-power IoT protocols"
+description = "MoonBit wireless frame, link simulation, security, routing, and 6LoWPAN toolkit"

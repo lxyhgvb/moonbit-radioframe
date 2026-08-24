@@ -45,7 +45,7 @@ pub fn run_cli_simulation(config : CliSimulationConfig) -> String {
     let _ = simulator.step(now_ms + 5UL)
   }
 
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   buf.write_string("=== MoonBit Wireless Link Simulation Report ===\n")
   buf.write_string(
     "Total Simulated Nodes: " + config.node_count.to_string() + "\n",

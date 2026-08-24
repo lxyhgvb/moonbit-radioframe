@@ -48,7 +48,7 @@ pub fn render_ascii_topology_grid(
     }
   }
 
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   buf.write_string("=== Wireless Topology ASCII Grid ===\n")
   for y = 0; y < height; y = y + 1 {
     for x = 0; x < width; x = x + 1 {

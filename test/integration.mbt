@@ -95,3 +95,74 @@ pub fn run_full_integration_pipeline() -> Bool {
 
   true
 }
+
+///|
+pub fn run_sixlowpan_fragment_pipeline() -> Bool {
+  let source = @sixlowpan.Ipv6Address::from_bytes(
+    Bytes::from_array(Array::make(16, (1).to_byte())),
+  ).unwrap()
+  let destination = @sixlowpan.Ipv6Address::from_bytes(
+    Bytes::from_array(Array::make(16, (2).to_byte())),
+  ).unwrap()
+  let udp : @sixlowpan.UdpDatagram = {
+    source_port: 0xF0B1,
+    destination_port: 0xF0B2,
+    checksum: 0U,
+    payload: Bytes::from_array([
+      (0x6D).to_byte(),
+      (0x6F).to_byte(),
+      (0x6F).to_byte(),
+      (0x6E).to_byte(),
+      (0x62).to_byte(),
+      (0x69).to_byte(),
+      (0x74).to_byte(),
+      (0x2D).to_byte(),
+      (0x72).to_byte(),
+      (0x61).to_byte(),
+      (0x64).to_byte(),
+      (0x69).to_byte(),
+      (0x6F).to_byte(),
+      (0x66).to_byte(),
+      (0x72).to_byte(),
+      (0x61).to_byte(),
+      (0x6D).to_byte(),
+      (0x65).to_byte(),
+    ]),
+  }
+  let ipv6 : @sixlowpan.Ipv6Packet = {
+    traffic_class: 0,
+    flow_label: 0U,
+    next_header: 17,
+    hop_limit: 64,
+    src: source,
+    dst: destination,
+    payload: udp.encode_with_ipv6_checksum(source, destination).unwrap(),
+  }
+  let compressed = @sixlowpan.compress_ipv6_packet(
+    ipv6,
+    @sixlowpan.CompressionConfig::default(),
+  ).unwrap()
+  let fragments = @sixlowpan.fragment_payload(compressed, 15, 0x5151U).unwrap()
+  let reassembler = @sixlowpan.Reassembler::new()
+  let mut recovered : Bytes? = None
+  for i = 0; i < fragments.length(); i = i + 1 {
+    match reassembler.push(fragments[i], 100UL + i.to_uint64()) {
+      Ok(@sixlowpan.Complete(bytes)) => recovered = Some(bytes)
+      Ok(_) => ()
+      Err(_) => return false
+    }
+  }
+  match recovered {
+    Some(bytes) => {
+      let decoded = @sixlowpan.decode_sixlowpan(bytes)
+      match decoded {
+        Ok(packet) =>
+          packet.payload == ipv6.payload &&
+          packet.src == source &&
+          packet.dst == destination
+        Err(_) => false
+      }
+    }
+    None => false
+  }
+}
